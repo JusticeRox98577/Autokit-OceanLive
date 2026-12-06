@@ -1,0 +1,8 @@
+http://112.74.112.110/autoplaybox/upload_log.php
+http://api.paplink.cn
+http://carlinkit.net:8610/YLInterface/addData.do
+http://carlinkit.net:8610/YLInterface/addFeedback.do
+http://schemas.android.com/apk/res-auto
+http://schemas.android.com/apk/res/android
+https://issuetracker.google.com/issues/116541301
+https://paplink.cn/www/TranslateManage/?

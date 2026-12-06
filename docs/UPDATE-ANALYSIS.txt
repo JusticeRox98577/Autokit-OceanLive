@@ -1,0 +1,97 @@
+AUTOKIT UPDATE ANALYSIS
+
+Scope: initial static inspection of the user-supplied AutoKit.apk.
+This records the initial pass; see docs/VALIDATION.md for subsequent emulator tests.
+Package: cn.manstep.phonemirrorBox
+Manifest version: 2024.04.29.1049 (versionCode 2112232222)
+SHA256: fdb3f6b909698fa4f19dbf4987d83e951421c8e881c3bf3d7b7cdd453e8b2794
+Screenshots show 2025.11.14.1011; behavior of that installed build is unverified.
+No car connection, traffic redirection, firmware installation, or live endpoint queries performed.
+
+FINDING
+The APK update path uses cleartext HTTP and invokes the normal Android APK
+installer. This is a plausible installation entry point for a separate Android
+app if the delivered file can be controlled and the car permits installation.
+It does not establish Android root access or permission to modify system files.
+
+REQUEST FLOW
+1. Form-encoded POST to http://api.paplink.cn/a/upgrade/checkApp.
+   Fields: lang, code (37), mac, ver, uuid, r (resolution), m (device model).
+   Sources: z.java:1289; util/k.java:206 and 378; MainActivity.java:509.
+2. JSON reply supplies token, ver, id, notes; some flows also use size and forced.
+   token is copied into the Authorization header for later requests.
+   The advertised version is compared lexicographically with the built-in version.
+   Sources: z.java:788; MainActivity.java:619; util/u.java:261;
+   util/k.java:64.
+3. On selecting the app upgrade, POST ver and id to
+   http://api.paplink.cn/a/upgrade/down.
+   The file is saved as App.apk, normally in the app external cache directory.
+   Sources: z.java:672; util/k.java:365; util/t.java:217.
+4. The downloader checks received length against response Content-Length,
+   calculates MD5, and delivers the MD5 to its completion callback.
+   Sources: util/k.java:277-305; util/t.java:364.
+5. Installation uses ACTION_VIEW with application/vnd.android.package-archive
+   and a FileProvider URI (Android 7+), with URI grants.
+   Source: util/t.java:534.
+6. The settings flow checks canRequestPackageInstalls() on Android 8+;
+   otherwise opens MANAGE_UNKNOWN_APP_SOURCES for AutoKit.
+   Sources: z.java:484 and 940.
+
+VALIDATION DIFFERS BY FLOW
+Settings screen, cached file:
+- Compares its MD5 with server id.
+- q2() compares archive versionName with advertised version, requires a newer
+  versionName, and compares app labels (not package names or certificates).
+- q2() returns true in several missing-info/error cases.
+- Source: z.java:672-690 and 765-784.
+
+Settings screen, freshly downloaded file:
+- Callback z.m.c(String) ignores the MD5 string and invokes F2() directly.
+- Thus no equivalent app-side identity/hash check appears between fresh download
+  completion and the installer in this callback.
+- Source: z.java:331-352.
+
+Other app update prompts:
+- MainActivity.m.a.c() and util.u.c.a.c() compare computed MD5 with server id
+  before opening the same standard installer.
+- Sources: MainActivity.java:290; util/u.java:123.
+- A hash supplied over the same unauthenticated HTTP channel is not independent
+  proof of the publisher's identity.
+
+ANDROID ENFORCEMENT STILL APPLIES
+- Replacing installed AutoKit normally requires the existing signing identity.
+  Recompiling and signing with a new key does not satisfy that requirement.
+- A separately named package can instead be treated as a new app. It remains
+  subject to the car's package installer, user approval, policy and compatibility.
+- A launcher/settings helper installed this way could potentially expose ordinary
+  user-facing Android functions, but launcher access is not root access.
+- No root shell, privileged APK installer, recovery/OTA system flasher, or system
+  partition writer was found in the traced APK-install flow.
+- Requests for privileged permissions in a manifest are not evidence they were
+  granted on the car.
+
+DONGLE FIRMWARE IS A DIFFERENT TARGET
+checkBox and the download endpoint also support Auto_Box_Update.img.
+The app transfers it through its box transport to /tmp/Auto_Box_Update.img.
+This path is for the attached projection dongle, not an observed ICC Android
+system update. Sources: z.java:694-719, 824-834, 916-936.
+
+SIGNER OBSERVED IN SUPPLIED APK
+Certificate subject CN=lijian.
+Certificate SHA256:
+3F:F9:CE:18:3F:4D:22:1F:1F:4E:51:9B:40:BD:06:58:C9:93:56:DF:71:A9:58:4D:EA:07:41:E6:B5:70:1C:2F
+This certificate is public identity data, not the private signing key.
+It has not been compared with the APK installed in the car.
+
+LIMITATIONS AND NEXT CHECK
+JADX reported two decompilation errors in Main1Activity.onCreate and
+m/b.java's USB read method. The referenced Java update methods were available.
+Native libraries and the vehicle's customized Package Installer were not proven
+safe or vulnerable by this analysis. No installation was tested.
+The next useful test is whether the installed car build's update flow can open
+the standard installer for a harmless, separately named settings-helper APK.
+That would test ordinary app installation; root would remain a separate question.
+
+ANDROID REFERENCES
+https://developer.android.com/studio/publish/app-signing
+https://source.android.com/docs/security/app-sandbox

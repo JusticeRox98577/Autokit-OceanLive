@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.log
+*.keystore
+*.jks
+*.idsig
+launcher/build/
+build/
+research/AutoKit.apk
+.venv/
+.DS_Store
