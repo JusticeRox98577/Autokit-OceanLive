@@ -13,3 +13,6 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s tests -v
+      - name: Check Mac launcher syntax
+        if: runner.os != 'Windows'
+        run: bash -n Install-Nova.command

@@ -4,6 +4,20 @@ An experimental way to install a separate Android launcher on a Fisker Ocean usi
 
 This repository contains the launcher APK and source, local HTTP and DNS responders, Windows/macOS startup tools, tests, and the supplied AutoKit research scripts and decompiler excerpts.
 
+## Easy Nova installer — no MTP
+
+Open **Install-Nova.command** on Mac or **Install-Nova.cmd** on Windows. The helper fetches Nova, opens a status page, and discovers AutoKit when the car checks in.
+
+```sh
+python3 install_apk.py --nova --mode proxy
+```
+
+Connect the car and laptop to the same network (a laptop hotspot also works as the network), set the car's Wi-Fi **Manual proxy** to the laptop address and **8080**, then use **AutoKit → Recheck updates → Install → Open**. Set the proxy back to None afterward. This mode makes no home-router changes.
+
+The car must expose that manual proxy setting; the exact menu on the target ICC remains unverified. DNS mode is available when a controlled DNS setup is preferred. The helper cannot automatically redirect traffic merely by sharing Wi-Fi.
+
+[Installation guide: Nova, another APK, laptop hotspot, and DNS fallback](docs/INSTALL-APK.md).
+
 ## Current status — December 5, 2026
 
 | Check | Result |
@@ -220,7 +234,10 @@ These tests do not emulate the car's customized package installer or prove insta
 | `OceanAndroidHome-1.0.apk` | Signed standalone launcher |
 | `launcher/` | Manifest, resources, Java source |
 | `build_launcher.py` | Portable Android SDK build script |
-| `run_test.py` | Portable HTTP/DNS supervisor with port preflight and cleanup |
+| `install_apk.py` | Nova/custom APK helper, automatic car discovery, HTTP proxy/DNS modes, status page |
+| `apk_info.py` | Standalone APK manifest and ABI reader |
+| `Install-Nova.command`, `Install-Nova.cmd` | Simple Mac/Windows launchers |
+| `run_test.py` | Original fixed-launcher HTTP/DNS test supervisor |
 | `START-LOCAL-TEST.ps1` | Windows convenience wrapper |
 | `dns_responder.py` | Car-IP-scoped update-host DNS override and DNS forwarding |
 | `update_responder.py` | Local test metadata and APK delivery |

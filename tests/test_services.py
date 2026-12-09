@@ -114,7 +114,7 @@ class RunnerTests(unittest.TestCase):
         self.assertIn('Upstream cannot point back',result.stderr)
     def test_python39_syntax(self):
         import ast
-        for name in ['dns_responder.py','update_responder.py','run_test.py','build_launcher.py']:
+        for name in ['dns_responder.py','update_responder.py','run_test.py','build_launcher.py','install_apk.py','apk_info.py']:
             with self.subTest(file=name):
                 ast.parse((ROOT/name).read_text(),feature_version=(3,9))
 
