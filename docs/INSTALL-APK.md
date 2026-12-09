@@ -2,7 +2,13 @@
 
 ## Start here
 
+**If your car has no Manual proxy setting:** open **Install-Nova-DNS.command** (Mac) or **Install-Nova-DNS.cmd** (Windows). Enter the car IP address from your router's client list. The helper runs the local HTTP/DNS services; you still configure your router/hotspot's DHCP DNS to the laptop address it shows. The car must acquire that DNS setting through DHCP. No car proxy/DNS menu is needed. See [DNS mode](#dns-mode) below for the command-line equivalent.
+
+There are two separate steps: configure the **network side** so AutoKit reaches your laptop, then tap **AutoKit → Settings → Recheck updates** on the car and confirm installation. The webpage displays setup and progress; it does not push Nova onto the car by itself.
+
 Download the repository ZIP and extract it. Python 3.9 or newer is needed; the other runtime dependency is included.
+
+The following launchers select **proxy mode**, only for cars that expose Manual proxy controls:
 
 - **Mac:** open `Install-Nova.command`, or run `python3 install_apk.py --nova --mode proxy` in Terminal.
 - **Windows:** open `Install-Nova.cmd`, or run `python install_apk.py --nova --mode proxy`.

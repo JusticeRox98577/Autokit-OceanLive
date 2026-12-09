@@ -6,7 +6,9 @@ This repository contains the launcher APK and source, local HTTP and DNS respond
 
 ## Easy Nova installer — no MTP
 
-Open **Install-Nova.command** on Mac or **Install-Nova.cmd** on Windows. The helper fetches Nova, opens a status page, and discovers AutoKit when the car checks in.
+**No proxy settings on the car?** Use **Install-Nova-DNS.command** on Mac or **Install-Nova-DNS.cmd** on Windows. Configure the router/hotspot DHCP DNS to the laptop address the helper shows. After the car acquires that DNS setting, tap **AutoKit → Settings → Recheck updates** and confirm installation on the car. The laptop webpage is a setup/status page, not a remote-install button.
+
+**For cars that expose Manual proxy controls:** open **Install-Nova.command** on Mac or **Install-Nova.cmd** on Windows. The helper fetches Nova, opens a status page, and discovers AutoKit when the car checks in.
 
 ```sh
 python3 install_apk.py --nova --mode proxy

@@ -15,4 +15,6 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Check Mac launcher syntax
         if: runner.os != 'Windows'
-        run: bash -n Install-Nova.command
+        run: |
+          bash -n Install-Nova.command
+          bash -n Install-Nova-DNS.command

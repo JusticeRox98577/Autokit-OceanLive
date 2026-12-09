@@ -183,14 +183,25 @@ class InstallerHandler(BaseHTTPRequestHandler):
             self.reply(200, json.dumps(self.session.snapshot()).encode())
         elif parsed.path == "/":
             package = html.escape(self.session.info.package)
+            if self.session.mode == "dns":
+                network_help = "Configure DNS on the router or hotspot that supplies the car's network. No proxy or DNS controls on the car are required. The car must acquire the new DHCP DNS setting before its update check reaches this laptop."
+                network_script = "'On the router/hotspot LAN or DHCP settings, set the car’s DNS server to '+s.proxy_addresses.join(' or ')+'. Keep the helper running. Do not change the router’s WAN/upstream DNS to this laptop.'"
+                cleanup = "Restore the router/hotspot's previous DHCP DNS before closing the helper."
+            else:
+                network_help = "This is proxy mode and requires Manual proxy controls on the car. If those controls are unavailable, stop this helper and open Install-Nova-DNS.command (Mac) or Install-Nova-DNS.cmd (Windows), then configure the router/hotspot DNS. Sharing Wi-Fi alone does not redirect the update check."
+                network_script = "'Only if the car exposes Manual proxy: use host '+s.proxy_addresses.join(' or ')+', port '+s.port+'. Otherwise restart with the DNS launcher and configure the network side instead.'"
+                cleanup = "If you set a car proxy, restore it to None before closing the helper."
             page = """<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Ocean Live APK installer</title><style>body{font:17px system-ui;max-width:850px;margin:40px auto;padding:0 20px;background:#10202c;color:#ecf5ff}pre{white-space:pre-wrap;background:#193244;padding:20px;border-radius:12px}h1{font-size:30px}</style>
 <h1>Ocean Live APK installer</h1><p>Ready to install <strong>""" + package + """</strong></p>
-<ol><li>Connect the car and laptop to the same Wi-Fi, or connect the car to the laptop's hotspot.</li>
-<li id="network">Loading connection details…</li>
-<li>In AutoKit, open Settings → Recheck updates. Choose the local app offer, then Install → Open.</li></ol>
-<p id="cleanup"></p><pre id="status">Waiting for AutoKit…</pre>
-<script>async function poll(){try{let s=await(await fetch('/status')).json();document.getElementById('network').textContent=s.mode==='proxy'?'In the car’s Wi-Fi settings, choose Manual proxy. Host: '+s.proxy_addresses.join(' or ')+'. Port: '+s.port+'.':'Set this network’s DNS to the laptop’s address and reconnect the car.';document.getElementById('cleanup').textContent=s.mode==='proxy'?'When finished, set the car’s Wi-Fi proxy back to None.':'Restore the network’s previous DNS before closing the helper.';document.getElementById('status').textContent=(s.waiting_for_autokit?'Waiting for AutoKit to connect…\\n':'')+Object.entries(s.clients).map(([ip,v])=>ip+': '+v).join('\\n')+'\\n\\n'+s.events.map(e=>e.time+' '+e.message).join('\\n')+'\\n\\nAPK version: '+s.apk_version+' · '+(s.bytes/1048576).toFixed(1)+' MB'}catch(e){document.getElementById('status').textContent='Helper is no longer reachable.'}}poll();setInterval(poll,2000)</script></html>"""
+<h2>1. Network setup — on the router or laptop</h2>
+<p>The car and laptop must share a reachable network. A hotspot alone does not redirect update requests.</p>
+<p>""" + html.escape(network_help) + """</p><pre id="network">Loading connection details…</pre>
+<h2>2. Start installation — in AutoKit on the car</h2>
+<p>Open <strong>AutoKit → Settings → Recheck updates</strong>. Choose the local app offer, then confirm <strong>Install → Open</strong> on Android's installer.</p>
+<p>The button on the car starts the app update check. This laptop webpage shows connection details and progress; it does not install Nova by itself.</p>
+<p>""" + html.escape(cleanup) + """</p><pre id="status">Waiting for AutoKit…</pre>
+<script>async function poll(){try{let s=await(await fetch('/status')).json();document.getElementById('network').textContent=""" + network_script + """;document.getElementById('status').textContent=(s.waiting_for_autokit?'Waiting for AutoKit to connect…\\n':'')+Object.entries(s.clients).map(([ip,v])=>ip+': '+v).join('\\n')+'\\n\\n'+s.events.map(e=>e.time+' '+e.message).join('\\n')+'\\n\\nAPK version: '+s.apk_version+' · '+(s.bytes/1048576).toFixed(1)+' MB'}catch(e){document.getElementById('status').textContent='Helper is no longer reachable.'}}poll();setInterval(poll,2000)</script></html>"""
             self.reply(200, page.encode(), "text/html; charset=utf-8")
         else:
             self.reply(404, b'{"error":"Not found"}')
